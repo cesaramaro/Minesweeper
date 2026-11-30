@@ -54,16 +54,61 @@
       const again = document.getElementById("again");
       again.addEventListener("click", () => location.reload());
 
+      // Tell the page embedding this one how far the game has got, for its loading screen.
+      // Steps only move forward, and stop after the first final one (ready, exit or error).
+      const order = ["runtime", "loading", "window", "ready", "exit", "error"];
+      const steps = {
+        "CheerpJ is initializing": "runtime",
+        "CheerpJ runtime ready": "loading",
+        "Jar is loaded, main is starting": "loading",
+        "Graphics system is initializing": "window",
+      };
+      let step = "";
+      const report = (next) => {
+        const final = order.indexOf(step) >= order.indexOf("ready");
+        if (final || order.indexOf(next) <= order.indexOf(step)) {
+          return;
+        }
+        step = next;
+        if (order.indexOf(step) >= order.indexOf("ready")) {
+          watch.disconnect();
+        }
+        if (parent !== window) {
+          parent.postMessage({ type: "game-status", step }, "*");
+        }
+      };
+      const watch = new MutationObserver(() => {
+        const screen = document.getElementById("cheerpjDisplay");
+        if (!screen) {
+          return;
+        }
+        // CheerpJ drops its status class once the game's window is drawn.
+        if (!screen.classList.contains("cjStatus") && screen.querySelector("canvas")) {
+          report("ready");
+        } else if (screen.dataset.status) {
+          // A status it doesn't recognize (CheerpJ reworded one) still counts as progress.
+          report(steps[screen.dataset.status] ?? "loading");
+        }
+      });
+      watch.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "data-status"] });
+      report("runtime");
+
       // CheerpJ mounts the domain root at /app/, and Pages serves this page from
       // /<repo>/, so resolve files against the page URL.
       const app = (file) => "/app" + new URL(file, location.href).pathname;
 
-      await cheerpjInit({ version: 8 });
-      cheerpjCreateDisplay(-1, -1, display);
-      // "Exit" in the game-over dialog calls System.exit, which ends the JVM.
-      await cheerpjRunJar(app("minesweeper.jar"));
+      try {
+        await cheerpjInit({ version: 8 });
+        cheerpjCreateDisplay(-1, -1, display);
+        // "Exit" in the game-over dialog calls System.exit, which ends the JVM.
+        await cheerpjRunJar(app("minesweeper.jar"));
+      } catch (e) {
+        report("error");
+        throw e;
+      }
       display.hidden = true;
       again.hidden = false;
+      report("exit");
     </script>
   </body>
 </html>
