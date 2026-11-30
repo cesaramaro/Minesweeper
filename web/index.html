@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MineSweeper</title>
+    <script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #1c1c1c;
+        color: #bbb;
+        font: 12px system-ui, sans-serif;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+      }
+      #display {
+        width: 322px;
+        height: 380px;
+      }
+      a,
+      button {
+        color: inherit;
+      }
+      button {
+        background: none;
+        border: 1px solid #555;
+        padding: 6px 14px;
+        font: inherit;
+        cursor: pointer;
+      }
+      [hidden] {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="display"></div>
+    <button id="again" type="button" hidden>Play again</button>
+    <small>Original Java Swing code, running in the browser. Built with <a href="https://cheerpj.com" target="_blank" rel="noopener noreferrer">CheerpJ</a>.</small>
+    <script type="module">
+      const display = document.getElementById("display");
+      const again = document.getElementById("again");
+      again.addEventListener("click", () => location.reload());
+
+      await cheerpjInit({ version: 8 });
+      cheerpjCreateDisplay(-1, -1, display);
+      // "Exit" in the game-over dialog calls System.exit, which ends the JVM.
+      await cheerpjRunJar("/app/minesweeper.jar");
+      display.hidden = true;
+      again.hidden = false;
+    </script>
+  </body>
+</html>
