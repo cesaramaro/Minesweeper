@@ -50,10 +50,14 @@
       const again = document.getElementById("again");
       again.addEventListener("click", () => location.reload());
 
+      // CheerpJ mounts the domain root at /app/, and Pages serves this page from
+      // /<repo>/, so resolve files against the page URL.
+      const app = (file) => "/app" + new URL(file, location.href).pathname;
+
       await cheerpjInit({ version: 8 });
       cheerpjCreateDisplay(-1, -1, display);
       // "Exit" in the game-over dialog calls System.exit, which ends the JVM.
-      await cheerpjRunJar("/app/minesweeper.jar");
+      await cheerpjRunJar(app("minesweeper.jar"));
       display.hidden = true;
       again.hidden = false;
     </script>
