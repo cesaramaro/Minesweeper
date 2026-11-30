@@ -54,6 +54,36 @@
       const again = document.getElementById("again");
       again.addEventListener("click", () => location.reload());
 
+      // Tell the page embedding this one how far the game has got, for its loading screen.
+      const steps = {
+        "CheerpJ is initializing": "runtime",
+        "CheerpJ runtime ready": "loading",
+        "Jar is loaded, main is starting": "loading",
+        "Graphics system is initializing": "window",
+      };
+      let step = "";
+      const report = (next) => {
+        if (next && next !== step && parent !== window) {
+          step = next;
+          parent.postMessage({ type: "game-status", step }, "*");
+        }
+      };
+      const watch = new MutationObserver(() => {
+        const screen = document.getElementById("cheerpjDisplay");
+        if (!screen) {
+          return;
+        }
+        // CheerpJ drops its status class once the game's window is drawn.
+        if (!screen.classList.contains("cjStatus") && screen.querySelector("canvas")) {
+          report("ready");
+          watch.disconnect();
+        } else {
+          report(steps[screen.dataset.status]);
+        }
+      });
+      watch.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "data-status"] });
+      report("runtime");
+
       // CheerpJ mounts the domain root at /app/, and Pages serves this page from
       // /<repo>/, so resolve files against the page URL.
       const app = (file) => "/app" + new URL(file, location.href).pathname;
@@ -64,6 +94,7 @@
       await cheerpjRunJar(app("minesweeper.jar"));
       display.hidden = true;
       again.hidden = false;
+      report("exit");
     </script>
   </body>
 </html>
