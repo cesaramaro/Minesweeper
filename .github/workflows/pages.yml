@@ -1,0 +1,47 @@
+name: Deploy to GitHub Pages
+
+# Builds the game into a jar and publishes it with web/index.html, which runs
+# it in the browser through CheerpJ.
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Build jar
+        run: |
+          mkdir -p build/classes site
+          javac --release 8 -encoding UTF-8 -d build/classes MineSweeper/src/*.java
+          jar --create --file site/minesweeper.jar --main-class Main -C build/classes .
+          cp web/index.html site/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

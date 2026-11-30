@@ -13,7 +13,6 @@ public class Main {
 	    generateMines();
 		JFrame myFrame = new JFrame("MineSweeper");
 		myFrame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-		myFrame.setLocation(400, 150);
 		myFrame.setSize(322, 380);
 		
 		MyPanel myPanel = new MyPanel();
@@ -22,6 +21,7 @@ public class Main {
         MyMouseAdapter myMouseAdapter = new MyMouseAdapter();
 		myFrame.addMouseListener(myMouseAdapter);
 		myFrame.setResizable(false);
+		myFrame.setLocationRelativeTo(null);
 		myFrame.setVisible(true);
 		}
 	
